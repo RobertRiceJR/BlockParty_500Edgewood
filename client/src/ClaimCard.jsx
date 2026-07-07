@@ -22,11 +22,14 @@ export default function ClaimCard({ card, prefillName, dayZero, onClaimed, onCon
   const noteField =
     card.category === 'wildcard' ? 'required' : card.category === 'food' ? 'optional' : 'none';
 
+  // Keep the "just got claimed" notice readable: on a fast connection the
+  // refreshed board (with the winner's name) lands in milliseconds, so
+  // clearing on claimed_by would blink the message away before anyone reads it.
   useEffect(() => {
-    if (card.claimed_by) {
-      setConflict(false);
-    }
-  }, [card.claimed_by, card.claim_note]);
+    if (!conflict) return undefined;
+    const t = setTimeout(() => setConflict(false), 4000);
+    return () => clearTimeout(t);
+  }, [conflict]);
 
   useEffect(() => {
     if (!justClaimed) return undefined;

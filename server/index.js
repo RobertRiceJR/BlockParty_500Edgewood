@@ -146,6 +146,16 @@ app.get('*', (req, res) => {
   res.sendFile(indexHtml);
 });
 
+// Malformed JSON bodies otherwise hit Express's default handler, which
+// answers with an HTML stack trace (leaking server paths). Answer JSON.
+app.use((err, req, res, next) => {
+  if (err.type === 'entity.parse.failed' || err instanceof SyntaxError) {
+    return res.status(400).json({ error: "Couldn't read that request — mind trying again?" });
+  }
+  console.error(err);
+  res.status(500).json({ error: 'Something went wrong on our end.' });
+});
+
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
   console.log(`[block-party] listening on http://localhost:${PORT}`);
