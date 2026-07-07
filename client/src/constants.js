@@ -11,6 +11,27 @@ export const SECTION_TITLES = {
   wildcard: 'Wildcard',
 };
 
+export const SECTION_EMOJI = {
+  food: '🌭',
+  drinks: '🥤',
+  kids: '🛝',
+  games: '🎯',
+  setup: '🛠️',
+  safety: '🦺',
+  wildcard: '🎁',
+};
+
+// Constitution color mapping (wildcard alternates per card in CSS).
+export const SECTION_ACCENTS = {
+  food: 'var(--coral)',
+  drinks: 'var(--sky)',
+  setup: 'var(--orange)',
+  kids: 'var(--grape)',
+  games: 'var(--mint)',
+  safety: 'var(--lemon)',
+  wildcard: 'var(--grape)',
+};
+
 export const TIERS = ['host', 'anchor', 'open'];
 
 export const PARTY_STATUSES = ['on', 'rain-delay', 'rescheduled'];

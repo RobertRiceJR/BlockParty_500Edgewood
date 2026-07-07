@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { postJson } from './api';
+import { celebrate } from './celebrate';
 
 const STORAGE_KEY = 'bp_household_name';
 
@@ -90,6 +91,7 @@ export default function RsvpCard({ households, onSaved }) {
     setStoredName(data.household.name);
     setEditing(false);
     onSaved(data.household);
+    celebrate();
   }
 
   if (!showForm) {
@@ -119,7 +121,7 @@ export default function RsvpCard({ households, onSaved }) {
 
   return (
     <section className="rsvp-card">
-      <h2>Are you coming? 🍉</h2>
+      <h2>{households.length === 0 ? 'Be the first RSVP on the block! 🍧' : 'Are you coming? 🍉'}</h2>
       <form onSubmit={submit}>
         <label className="field">
           <span>Household name</span>

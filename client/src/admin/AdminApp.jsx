@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getAdminPass, setAdminPass, adminGet } from './adminApi';
+import { PopsicleLogo } from '../Decor';
 import ReviewPanel from './ReviewPanel';
 import CardsPanel from './CardsPanel';
 import HouseholdsPanel from './HouseholdsPanel';
@@ -74,7 +75,12 @@ export default function AdminApp() {
   if (!authed) {
     return (
       <main className="page admin-page">
-        <h1>Admin 🔐</h1>
+        <header className="board-header">
+          <PopsicleLogo size={34} />
+          <div className="board-header-text">
+            <h1>Admin 🔐</h1>
+          </div>
+        </header>
         <form onSubmit={submitPasscode} className="admin-passcode-form">
           <input
             type="password"
@@ -110,7 +116,12 @@ export default function AdminApp() {
 
   return (
     <main className="page admin-page">
-      <h1>Admin console 🛠️</h1>
+      <header className="board-header">
+        <PopsicleLogo size={34} />
+        <div className="board-header-text">
+          <h1>Admin console 🛠️</h1>
+        </div>
+      </header>
       <nav className="admin-tabs">
         {TABS.map((t) => (
           <button

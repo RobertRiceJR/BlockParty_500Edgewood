@@ -1,3 +1,8 @@
+/* ============================================================
+   RETRO POPSICLE — 1970s ice-cream-truck sticker sheet.
+   Cream paper, ink outlines, hard offset shadows (never blur).
+   ============================================================ */
+
 :root {
   --cream: #fff6e9;
   --ink: #3b2a20;
@@ -7,6 +12,8 @@
   --mint: #2ec4b6;
   --grape: #9b5de5;
   --sky: #4cc9f0;
+  --stick: #e3b77e; /* popsicle-stick wood */
+  --spring: cubic-bezier(0.34, 1.8, 0.64, 1);
 }
 
 * {
@@ -19,99 +26,444 @@
   margin: 0 auto;
 }
 
-h1 {
-  font-size: 1.8rem;
-  margin: 0 0 4px;
+:is(a, button, input, select):focus-visible {
+  outline: 3px dashed var(--grape);
+  outline-offset: 2px;
 }
 
-.party-meta {
-  margin: 0 0 20px;
-  font-weight: 700;
+.loading-note {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.1rem;
+  text-align: center;
+  padding: 40px 0;
 }
 
 .load-error {
   color: var(--coral);
-  font-weight: 700;
+  font-weight: 800;
 }
 
-/* ---- shared card chrome ---- */
-.rsvp-card,
-.section,
-.card {
+/* ---- header ---- */
+.board-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 18px;
+}
+
+.pop-logo {
+  flex: 0 0 auto;
+  transform: rotate(-8deg);
+}
+
+.board-header-text h1 {
+  font-size: 1.9rem;
+  line-height: 1.05;
+  margin: 0;
+  letter-spacing: 0.01em;
+}
+
+.party-meta {
+  margin: 4px 0 0;
+  font-weight: 800;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+/* ---- party status banner (the rain-date call) ---- */
+.status-banner {
+  border-bottom: 4px solid var(--ink);
+  padding: 16px;
+  text-align: center;
+}
+
+.status-banner--rain-delay {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--sky) 0 18px,
+    #7cd8f5 18px 36px
+  );
+}
+
+.status-banner--rescheduled {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--lemon) 0 18px,
+    #ffdf6d 18px 36px
+  );
+}
+
+.status-banner-title {
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: 1.7rem;
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+
+.status-banner-date {
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  font-size: 1.15rem;
+  margin: 4px 0 0;
+}
+
+.status-banner-msg {
+  margin: 6px auto 0;
+  max-width: 480px;
+  font-weight: 800;
+}
+
+/* ---- readiness meter: a popsicle melting toward 100% ---- */
+.meter-card {
   background: #fff;
   border: 3px solid var(--ink);
   border-radius: 20px;
   box-shadow: 4px 4px 0 var(--ink);
+  padding: 14px 16px 16px;
+  margin-bottom: 16px;
+}
+
+.meter-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.meter-title {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+}
+
+.meter-score {
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: 1.6rem;
+}
+
+.meter-pop {
+  display: flex;
+  align-items: center;
+}
+
+.meter-track {
+  position: relative;
+  flex: 1;
+  height: 38px;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 999px 10px 10px 999px;
+  z-index: 1;
+}
+
+.meter-fill {
+  position: relative;
+  height: calc(100% - 8px);
+  margin: 4px 0 0 4px;
+  max-width: calc(100% - 8px);
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--coral), var(--orange), var(--lemon));
+  transition: width 0.6s var(--spring);
+}
+
+.meter-drip {
+  position: absolute;
+  right: 1px;
+  bottom: -13px;
+  width: 10px;
+  height: 15px;
+  background: var(--lemon);
+  border: 2px solid var(--ink);
+  border-radius: 45% 55% 60% 40% / 20% 20% 80% 80%;
+}
+
+.meter-tick {
+  position: absolute;
+  top: 4px;
+  width: 2px;
+  height: 9px;
+  background: var(--ink);
+  opacity: 0.3;
+}
+
+.meter-tick--passed {
+  background: var(--cream);
+  opacity: 0.9;
+}
+
+.meter-stick {
+  width: 30px;
+  height: 16px;
+  margin-left: -8px;
+  background: var(--stick);
+  border: 3px solid var(--ink);
+  border-radius: 0 10px 10px 0;
+}
+
+.meter-label {
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  font-size: 1.05rem;
+  margin: 14px 0 0;
+}
+
+.meter-label--ready {
+  color: var(--coral);
+  letter-spacing: 0.04em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .meter-label--ready {
+    animation: ready-bounce 1.6s var(--spring) infinite;
+  }
+}
+
+@keyframes ready-bounce {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: scale(1.05) rotate(-1deg);
+  }
+}
+
+/* ---- big slide hype banner ---- */
+.slide-banner {
+  background: var(--grape);
+  color: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 4px 4px 0 var(--ink);
   padding: 16px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
-.card {
-  margin-bottom: 12px;
+.slide-banner-title {
+  margin: 0;
+  font-size: 1.35rem;
+  letter-spacing: 0.02em;
 }
 
-.section {
+.slide-banner-count {
+  display: inline-block;
+  margin: 10px 0 0;
+  background: #fff;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.slide-banner-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.chip {
+  display: inline-block;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-weight: 800;
+  font-size: 0.8rem;
+  color: var(--ink);
+}
+
+.chip--lemon {
+  background: var(--lemon);
+}
+
+.chip--mint {
+  background: var(--mint);
+}
+
+/* ---- sections: wavy divider + street-sign header ---- */
+.board-section {
   --accent: var(--coral);
-  padding: 16px;
+  margin-bottom: 8px;
 }
 
-.section--food {
+.board-section--food {
   --accent: var(--coral);
 }
-.section--drinks {
+.board-section--drinks {
   --accent: var(--sky);
 }
-.section--setup {
+.board-section--setup {
   --accent: var(--orange);
 }
-.section--kids {
+.board-section--kids {
   --accent: var(--grape);
 }
-.section--games {
+.board-section--games {
   --accent: var(--mint);
 }
-.section--safety {
+.board-section--safety {
   --accent: var(--lemon);
 }
-.section--wildcard {
-  --accent: var(--grape);
+.board-section--wildcard,
+.board-section--schedule {
+  --accent: var(--orange);
 }
 
-.section h2 {
-  margin-top: 0;
-  border-bottom: 3px solid var(--accent);
-  padding-bottom: 6px;
+.wavy-divider {
+  display: block;
+  width: 100%;
+  height: 20px;
+  margin: 10px 0 14px;
 }
 
+.street-sign {
+  margin-bottom: 14px;
+}
+
+.street-sign-plate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  background: var(--accent);
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 10px 16px 10px 30px;
+}
+
+/* bolt heads — it's a street sign */
+.street-sign-plate::before,
+.street-sign-plate::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+.street-sign-plate::before {
+  left: 9px;
+}
+
+.street-sign-plate::after {
+  right: 9px;
+}
+
+.street-sign-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.street-sign-emoji {
+  font-size: 1.25rem;
+}
+
+/* wildcard sign: the whole palette, title on a white patch to stay legible */
+.board-section--wildcard .street-sign-plate {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--coral) 0 16px,
+    var(--orange) 16px 32px,
+    var(--lemon) 32px 48px,
+    var(--mint) 48px 64px,
+    var(--grape) 64px 80px,
+    var(--sky) 80px 96px
+  );
+}
+
+.board-section--wildcard .street-sign-title {
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 2px 10px;
+}
+
+.count-chip {
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 3px 10px;
+  margin-right: 14px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.count-chip--done {
+  background: var(--mint);
+}
+
+/* the food house rule rides under the sign like a small placard */
+.street-sign-rule {
+  display: inline-block;
+  margin: 10px 0 0 12px;
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 4px 12px;
+  font-weight: 800;
+  font-size: 0.8rem;
+  transform: rotate(-1.2deg);
+}
+
+/* ---- claim cards: the sticker sheet ---- */
 .card-list {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
+.card {
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-left: 8px solid var(--accent, var(--coral));
+  border-radius: 18px;
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
 .card--food {
-  border-left: 8px solid var(--coral);
+  --accent: var(--coral);
 }
 .card--drinks {
-  border-left: 8px solid var(--sky);
+  --accent: var(--sky);
 }
 .card--setup {
-  border-left: 8px solid var(--orange);
+  --accent: var(--orange);
 }
 .card--kids {
-  border-left: 8px solid var(--grape);
+  --accent: var(--grape);
 }
 .card--games {
-  border-left: 8px solid var(--mint);
+  --accent: var(--mint);
 }
 .card--safety {
-  border-left: 8px solid var(--lemon);
+  --accent: var(--lemon);
 }
 .card--wildcard:nth-of-type(odd) {
-  border-left: 8px solid var(--grape);
+  --accent: var(--grape);
 }
 .card--wildcard:nth-of-type(even) {
-  border-left: 8px solid var(--sky);
+  --accent: var(--sky);
 }
 
 .card--claimed {
@@ -120,13 +472,26 @@ h1 {
 
 .card-main {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   align-items: flex-start;
 }
 
 .card-emoji {
-  font-size: 1.6rem;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  font-size: 1.35rem;
   line-height: 1;
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+.card--claimed .card-emoji {
+  background: #fff;
 }
 
 .card-body {
@@ -135,32 +500,57 @@ h1 {
 }
 
 .card-title {
-  font-weight: 700;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  font-size: 1.02rem;
   margin: 0;
 }
 
 .card-detail {
-  margin: 2px 0 0;
+  margin: 3px 0 0;
   font-size: 0.85rem;
   opacity: 0.8;
 }
 
 .card-claimed-by {
-  margin: 6px 0 0;
-  font-weight: 700;
-  color: var(--ink);
+  display: inline-block;
+  margin: 8px 0 0;
+  background: var(--mint);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-weight: 800;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.card-claimed-tbd {
+  margin: 8px 0 0;
+  font-weight: 800;
+  font-size: 0.85rem;
+  font-style: italic;
+  opacity: 0.7;
+}
+
+.card-invite {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  font-weight: 800;
+  font-style: italic;
+  color: var(--grape);
 }
 
 .card-conflict {
   margin: 8px 0 0;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--coral);
 }
 
-/* ---- buttons ---- */
+/* ---- buttons: springy sticker presses ---- */
 .btn {
   font-family: 'Fredoka', sans-serif;
   font-weight: 600;
+  font-size: 1rem;
   border: 3px solid var(--ink);
   border-radius: 14px;
   background: #fff;
@@ -169,11 +559,14 @@ h1 {
   padding: 10px 16px;
   min-height: 44px;
   cursor: pointer;
+  transition:
+    transform 0.18s var(--spring),
+    box-shadow 0.18s var(--spring);
 }
 
 .btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--ink);
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--ink);
 }
 
 .btn-primary {
@@ -194,8 +587,18 @@ h1 {
 }
 
 /* ---- RSVP card ---- */
+.rsvp-card {
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
 .rsvp-card h2 {
   margin-top: 0;
+  font-size: 1.25rem;
 }
 
 .field {
@@ -205,11 +608,12 @@ h1 {
 
 .field span {
   display: block;
-  font-weight: 700;
+  font-weight: 800;
   margin-bottom: 4px;
 }
 
 .field input,
+.field select,
 .claim-form input {
   width: 100%;
   font-family: 'Nunito', sans-serif;
@@ -218,6 +622,7 @@ h1 {
   min-height: 44px;
   border: 3px solid var(--ink);
   border-radius: 12px;
+  background: #fff;
 }
 
 .rsvp-options {
@@ -231,6 +636,7 @@ h1 {
   flex: 1 1 auto;
   font-family: 'Fredoka', sans-serif;
   font-weight: 600;
+  font-size: 0.95rem;
   border: 3px solid var(--ink);
   border-radius: 14px;
   background: #fff;
@@ -238,6 +644,13 @@ h1 {
   padding: 10px 12px;
   min-height: 44px;
   cursor: pointer;
+  transition:
+    transform 0.18s var(--spring),
+    box-shadow 0.18s var(--spring);
+}
+
+.rsvp-option:active {
+  transform: translate(2px, 2px);
 }
 
 .rsvp-option--active {
@@ -253,7 +666,7 @@ h1 {
 }
 
 .stepper-label {
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .stepper-controls {
@@ -271,12 +684,21 @@ h1 {
   font-size: 1.2rem;
   font-weight: 700;
   cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink);
+  transition:
+    transform 0.18s var(--spring),
+    box-shadow 0.18s var(--spring);
+}
+
+.stepper-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--ink);
 }
 
 .stepper-value {
   min-width: 24px;
   text-align: center;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .rsvp-actions {
@@ -292,7 +714,7 @@ h1 {
 
 .form-error {
   color: var(--coral);
-  font-weight: 700;
+  font-weight: 800;
   margin: 4px 0;
 }
 
@@ -308,8 +730,73 @@ h1 {
   gap: 8px;
 }
 
-.schedule-list {
-  padding-left: 20px;
+/* ---- schedule strip: popsicle-stick time chips ---- */
+.schedule-strip {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 4px 4px 16px 2px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+.stick-chip {
+  flex: 0 0 auto;
+  width: 158px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  scroll-snap-align: start;
+  background: var(--stick);
+  border: 3px solid var(--ink);
+  border-radius: 999px 999px 18px 18px;
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 14px 14px 12px;
+}
+
+.stick-chip-time {
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.stick-chip-title {
+  font-weight: 800;
+  font-size: 0.82rem;
+  line-height: 1.25;
+}
+
+.stick-chip-note {
+  font-size: 0.72rem;
+  line-height: 1.3;
+  opacity: 0.75;
+}
+
+/* ---- footer ---- */
+.board-footer {
+  text-align: center;
+  margin: 26px 0 14px;
+}
+
+.board-footer-note {
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
+.captain-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 8px 18px;
+  font-weight: 800;
+  color: var(--ink);
+  text-decoration: none;
 }
 
 /* ---- admin console ---- */
@@ -352,12 +839,12 @@ h1 {
 }
 
 .admin-review-hint {
-  font-weight: 700;
+  font-weight: 800;
   margin-bottom: 16px;
 }
 
 .admin-saved-tick {
-  font-weight: 700;
+  font-weight: 800;
   color: var(--mint);
   margin-left: 10px;
 }
@@ -428,7 +915,7 @@ h1 {
 /* ---- motion ---- */
 @media (prefers-reduced-motion: no-preference) {
   .card--pop {
-    animation: card-pop 0.5s ease;
+    animation: card-pop 0.5s var(--spring);
   }
 }
 
@@ -442,5 +929,14 @@ h1 {
   }
   100% {
     transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

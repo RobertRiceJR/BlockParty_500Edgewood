@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { postJson } from './api';
+import { celebrate } from './celebrate';
+import { isCovered } from './readiness';
 
 function claimText(card) {
   if (!card.claimed_by) return null;
   return card.claim_note ? `${card.claimed_by} — ${card.claim_note}` : card.claimed_by;
 }
 
-export default function ClaimCard({ card, prefillName, onClaimed, onConflict }) {
+export default function ClaimCard({ card, prefillName, dayZero, onClaimed, onConflict }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [note, setNote] = useState('');
@@ -71,9 +73,11 @@ export default function ClaimCard({ card, prefillName, onClaimed, onConflict }) 
     setJustClaimed(true);
     setOpen(false);
     onClaimed(data.card);
+    celebrate();
   }
 
   const text = claimText(card);
+  const covered = isCovered(card);
 
   return (
     <li className={`card card--${card.category}${claimed ? ' card--claimed' : ''}${justClaimed ? ' card--pop' : ''}`}>
@@ -82,14 +86,18 @@ export default function ClaimCard({ card, prefillName, onClaimed, onConflict }) 
         <div className="card-body">
           <p className="card-title">{card.title}</p>
           {card.detail && <p className="card-detail">{card.detail}</p>}
-          {text && <p className="card-claimed-by">{text}</p>}
+          {claimed && covered && <p className="card-claimed-by">✓ {text}</p>}
+          {claimed && !covered && <p className="card-claimed-tbd">🤝 spoken for — name coming</p>}
         </div>
       </div>
 
       {isOpenTier && !claimed && !open && (
-        <button type="button" className="btn btn-claim" onClick={openForm}>
-          Claim it
-        </button>
+        <>
+          {dayZero && <p className="card-invite">Be the first to claim this!</p>}
+          <button type="button" className="btn btn-claim" onClick={openForm}>
+            Claim it
+          </button>
+        </>
       )}
 
       {isOpenTier && !claimed && open && (

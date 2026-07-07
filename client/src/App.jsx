@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import RsvpCard from './RsvpCard';
 import ClaimCard from './ClaimCard';
-import { CATEGORY_ORDER, SECTION_TITLES } from './constants';
+import StatusBanner from './StatusBanner';
+import ReadinessMeter from './ReadinessMeter';
+import SlideBanner from './SlideBanner';
+import ScheduleStrip from './ScheduleStrip';
+import { PopsicleLogo, WavyDivider, StreetSign } from './Decor';
+import { isCovered } from './readiness';
+import { CATEGORY_ORDER, SECTION_TITLES, SECTION_EMOJI, SECTION_ACCENTS } from './constants';
 
 const STORAGE_KEY = 'bp_household_name';
 const POLL_MS = 15000;
-
-// A card is covered when someone real has it — the anchor "TBD" placeholder
-// doesn't count until the admin fills in a name.
-function isCovered(card) {
-  return Boolean(card.claimed_by) && !card.claimed_by.startsWith('TBD');
-}
 
 export default function App() {
   const [board, setBoard] = useState(null);
@@ -66,66 +66,80 @@ export default function App() {
   if (!board) {
     return (
       <main className="page">
-        <p>Loading the board…</p>
+        <p className="loading-note">🍧 Loading the board…</p>
       </main>
     );
   }
 
   const { cards, schedule, settings, households } = board;
   const prefillName = localStorage.getItem(STORAGE_KEY) || '';
+  // Day zero: nobody has claimed anything yet — every open card invites.
+  const dayZero = !cards.some((c) => c.tier === 'open' && isCovered(c));
 
   return (
-    <main className="page">
-      <h1>Block Party Board 🍧</h1>
-      <p className="party-meta">
-        {settings.party_date} · Block captain: {settings.block_captain}
-      </p>
+    <>
+      <StatusBanner settings={settings} />
+      <main className="page">
+        <header className="board-header">
+          <PopsicleLogo />
+          <div className="board-header-text">
+            <h1>Block Party Board</h1>
+            <p className="party-meta">
+              {settings.party_date}
+              {settings.block_captain ? ` · Block captain: ${settings.block_captain}` : ''}
+            </p>
+          </div>
+        </header>
 
-      <RsvpCard households={households} onSaved={upsertHousehold} />
+        <ReadinessMeter cards={cards} households={households} />
+        <SlideBanner households={households} cards={cards} />
+        <RsvpCard households={households} onSaved={upsertHousehold} />
 
-      {CATEGORY_ORDER.map((category) => {
-        const sectionCards = cards.filter((c) => c.category === category);
-        if (sectionCards.length === 0) return null;
-        const covered = sectionCards.filter(isCovered).length;
-        return (
-          <section key={category} className={`section section--${category}`}>
-            <h2>
-              {SECTION_TITLES[category]}{' '}
-              <small>
-                ({covered} of {sectionCards.length} covered)
-              </small>
-            </h2>
-            <ul className="card-list">
-              {sectionCards.map((card) => (
-                <ClaimCard
-                  key={card.slug}
-                  card={card}
-                  prefillName={prefillName}
-                  onClaimed={upsertCard}
-                  onConflict={fetchBoard}
-                />
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+        {CATEGORY_ORDER.map((category) => {
+          const sectionCards = cards.filter((c) => c.category === category);
+          if (sectionCards.length === 0) return null;
+          const covered = sectionCards.filter(isCovered).length;
+          return (
+            <section key={category} className={`board-section board-section--${category}`}>
+              <WavyDivider color={SECTION_ACCENTS[category]} />
+              <StreetSign
+                title={SECTION_TITLES[category]}
+                emoji={SECTION_EMOJI[category]}
+                covered={covered}
+                total={sectionCards.length}
+                houseRule={category === 'food' ? '1 dish per household minimum 🍽' : null}
+              />
+              <ul className="card-list">
+                {sectionCards.map((card) => (
+                  <ClaimCard
+                    key={card.slug}
+                    card={card}
+                    prefillName={prefillName}
+                    dayZero={dayZero}
+                    onClaimed={upsertCard}
+                    onConflict={fetchBoard}
+                  />
+                ))}
+              </ul>
+            </section>
+          );
+        })}
 
-      <section className="section">
-        <h2>Schedule</h2>
-        <ul className="schedule-list">
-          {schedule.map((row) => (
-            <li key={row.id}>
-              <strong>{row.time}</strong> — {row.title}
-              {row.note && (
-                <>
-                  <br />
-                  <small>{row.note}</small>
-                </>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
-    </main>
+        <section className="board-section board-section--schedule">
+          <WavyDivider color="var(--orange)" />
+          <StreetSign title="Schedule" emoji="⏰" covered={0} total={0} />
+          <ScheduleStrip schedule={schedule} />
+        </section>
+
+        {settings.captain_phone && (
+          <footer className="board-footer">
+            <p className="board-footer-note">Questions → text the block captain</p>
+            <a className="captain-chip" href={`tel:${settings.captain_phone}`}>
+              📱 {settings.block_captain} · {settings.captain_phone}
+            </a>
+          </footer>
+        )}
+      </main>
+    </>
   );
 }
