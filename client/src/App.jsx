@@ -1,19 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import RsvpCard from './RsvpCard';
 import ClaimCard from './ClaimCard';
-
-// Constitution section order (one section per category).
-const CATEGORY_ORDER = ['food', 'drinks', 'kids', 'games', 'setup', 'safety', 'wildcard'];
-
-const SECTION_TITLES = {
-  food: 'Food',
-  drinks: 'Drinks',
-  kids: 'Kids',
-  games: 'Games',
-  setup: 'Setup',
-  safety: 'Safety',
-  wildcard: 'Wildcard',
-};
+import { CATEGORY_ORDER, SECTION_TITLES } from './constants';
 
 const STORAGE_KEY = 'bp_household_name';
 const POLL_MS = 15000;

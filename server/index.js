@@ -1,8 +1,11 @@
+require('dotenv').config();
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
 const { db, DB_PATH } = require('./db');
-const { normalizeName, normalizeCount, normalizeNote } = require('./validate');
+const { normalizeName, normalizeCount, normalizeNote, RSVP_VALUES } = require('./validate');
+const { requireAdmin } = require('./adminAuth');
+const adminRoutes = require('./adminRoutes');
 
 console.log(`[block-party] SQLite DB in use: ${path.resolve(DB_PATH)}`);
 
@@ -25,8 +28,6 @@ app.get('/api/board', (req, res) => {
   res.json({ households, cards, schedule, settings });
 });
 
-const RSVP_VALUES = new Set(['yes', 'no', 'maybe']);
-
 // Upserts by normalized (trim, collapse whitespace, case-insensitive) household
 // name so re-submitting the RSVP form updates the existing row instead of
 // creating a duplicate household.
@@ -38,7 +39,7 @@ app.post('/api/rsvp', (req, res) => {
     return res.status(400).json({ error: 'Household name must be 1-40 characters.' });
   }
 
-  const rsvp = RSVP_VALUES.has(body.rsvp) ? body.rsvp : null;
+  const rsvp = RSVP_VALUES.includes(body.rsvp) ? body.rsvp : null;
   if (!rsvp) {
     return res.status(400).json({ error: 'RSVP must be yes, no, or maybe.' });
   }
@@ -126,6 +127,8 @@ app.post('/api/cards/:id/claim', (req, res) => {
   const updated = db.prepare('SELECT * FROM cards WHERE id = ?').get(id);
   res.json({ card: updated });
 });
+
+app.use('/api/admin', requireAdmin, adminRoutes);
 
 // Serve the built client. In dev the Vite server handles the page instead.
 const distDir = path.join(__dirname, '..', 'client', 'dist');
