@@ -1,0 +1,333 @@
+:root {
+  --cream: #fff6e9;
+  --ink: #3b2a20;
+  --coral: #ff5d5d;
+  --orange: #ff9f1c;
+  --lemon: #ffd23f;
+  --mint: #2ec4b6;
+  --grape: #9b5de5;
+  --sky: #4cc9f0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.page {
+  padding: 16px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: 1.8rem;
+  margin: 0 0 4px;
+}
+
+.party-meta {
+  margin: 0 0 20px;
+  font-weight: 700;
+}
+
+.load-error {
+  color: var(--coral);
+  font-weight: 700;
+}
+
+/* ---- shared card chrome ---- */
+.rsvp-card,
+.section,
+.card {
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.card {
+  margin-bottom: 12px;
+}
+
+.section {
+  --accent: var(--coral);
+  padding: 16px;
+}
+
+.section--food {
+  --accent: var(--coral);
+}
+.section--drinks {
+  --accent: var(--sky);
+}
+.section--setup {
+  --accent: var(--orange);
+}
+.section--kids {
+  --accent: var(--grape);
+}
+.section--games {
+  --accent: var(--mint);
+}
+.section--safety {
+  --accent: var(--lemon);
+}
+.section--wildcard {
+  --accent: var(--grape);
+}
+
+.section h2 {
+  margin-top: 0;
+  border-bottom: 3px solid var(--accent);
+  padding-bottom: 6px;
+}
+
+.card-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.card--food {
+  border-left: 8px solid var(--coral);
+}
+.card--drinks {
+  border-left: 8px solid var(--sky);
+}
+.card--setup {
+  border-left: 8px solid var(--orange);
+}
+.card--kids {
+  border-left: 8px solid var(--grape);
+}
+.card--games {
+  border-left: 8px solid var(--mint);
+}
+.card--safety {
+  border-left: 8px solid var(--lemon);
+}
+.card--wildcard:nth-of-type(odd) {
+  border-left: 8px solid var(--grape);
+}
+.card--wildcard:nth-of-type(even) {
+  border-left: 8px solid var(--sky);
+}
+
+.card--claimed {
+  background: var(--cream);
+}
+
+.card-main {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.card-emoji {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.card-title {
+  font-weight: 700;
+  margin: 0;
+}
+
+.card-detail {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.card-claimed-by {
+  margin: 6px 0 0;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.card-conflict {
+  margin: 8px 0 0;
+  font-weight: 700;
+  color: var(--coral);
+}
+
+/* ---- buttons ---- */
+.btn {
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 10px 16px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.btn-primary {
+  background: var(--mint);
+}
+
+.btn-claim {
+  background: var(--orange);
+  margin-top: 10px;
+}
+
+.btn-cancel {
+  background: var(--cream);
+}
+
+.btn-edit {
+  background: var(--lemon);
+}
+
+/* ---- RSVP card ---- */
+.rsvp-card h2 {
+  margin-top: 0;
+}
+
+.field {
+  display: block;
+  margin-bottom: 14px;
+}
+
+.field span {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.field input,
+.claim-form input {
+  width: 100%;
+  font-family: 'Nunito', sans-serif;
+  font-size: 1rem;
+  padding: 10px 12px;
+  min-height: 44px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+}
+
+.rsvp-options {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.rsvp-option {
+  flex: 1 1 auto;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  padding: 10px 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.rsvp-option--active {
+  background: var(--coral);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.stepper-label {
+  font-weight: 700;
+}
+
+.stepper-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stepper-btn {
+  width: 44px;
+  height: 44px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--sky);
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.stepper-value {
+  min-width: 24px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.rsvp-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.rsvp-summary,
+.rsvp-counts {
+  margin: 4px 0;
+}
+
+.form-error {
+  color: var(--coral);
+  font-weight: 700;
+  margin: 4px 0;
+}
+
+.claim-form {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.claim-form-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.schedule-list {
+  padding-left: 20px;
+}
+
+/* ---- motion ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .card--pop {
+    animation: card-pop 0.5s ease;
+  }
+}
+
+@keyframes card-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.03);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  100% {
+    transform: scale(1);
+  }
+}

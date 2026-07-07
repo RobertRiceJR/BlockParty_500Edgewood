@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import RsvpCard from './RsvpCard';
+import ClaimCard from './ClaimCard';
 
 // Constitution section order (one section per category).
 const CATEGORY_ORDER = ['food', 'drinks', 'kids', 'games', 'setup', 'safety', 'wildcard'];
@@ -13,8 +15,11 @@ const SECTION_TITLES = {
   wildcard: 'Wildcard',
 };
 
-// A card is covered when someone real has it — the anchor "TBD — direct ask"
-// placeholder doesn't count until the admin fills in a name.
+const STORAGE_KEY = 'bp_household_name';
+const POLL_MS = 15000;
+
+// A card is covered when someone real has it — the anchor "TBD" placeholder
+// doesn't count until the admin fills in a name.
 function isCovered(card) {
   return Boolean(card.claimed_by) && !card.claimed_by.startsWith('TBD');
 }
@@ -22,62 +27,104 @@ function isCovered(card) {
 export default function App() {
   const [board, setBoard] = useState(null);
   const [error, setError] = useState(null);
+  const pollRef = useRef(null);
 
-  useEffect(() => {
-    fetch('/api/board')
+  const fetchBoard = useCallback(() => {
+    return fetch('/api/board')
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
       })
-      .then(setBoard)
+      .then((data) => {
+        setBoard(data);
+        setError(null);
+      })
       .catch((err) => setError(err.message));
   }, []);
 
-  if (error) return <main style={{ padding: 16 }}>Couldn&apos;t load the board: {error}</main>;
-  if (!board) return <main style={{ padding: 16 }}>Loading the board…</main>;
+  useEffect(() => {
+    fetchBoard();
+    pollRef.current = setInterval(fetchBoard, POLL_MS);
+    return () => clearInterval(pollRef.current);
+  }, [fetchBoard]);
 
-  const { cards, schedule, settings } = board;
+  function upsertHousehold(household) {
+    setBoard((prev) => {
+      if (!prev) return prev;
+      const idx = prev.households.findIndex((h) => h.id === household.id);
+      const households =
+        idx === -1
+          ? [...prev.households, household]
+          : prev.households.map((h) => (h.id === household.id ? household : h));
+      return { ...prev, households };
+    });
+  }
+
+  function upsertCard(card) {
+    setBoard((prev) => {
+      if (!prev) return prev;
+      const cards = prev.cards.map((c) => (c.id === card.id ? card : c));
+      return { ...prev, cards };
+    });
+  }
+
+  if (error && !board) {
+    return (
+      <main className="page">
+        <p className="load-error">Couldn&apos;t load the board: {error}</p>
+      </main>
+    );
+  }
+  if (!board) {
+    return (
+      <main className="page">
+        <p>Loading the board…</p>
+      </main>
+    );
+  }
+
+  const { cards, schedule, settings, households } = board;
+  const prefillName = localStorage.getItem(STORAGE_KEY) || '';
 
   return (
-    <main style={{ padding: 16, maxWidth: 640, margin: '0 auto' }}>
+    <main className="page">
       <h1>Block Party Board 🍧</h1>
-      <p>
+      <p className="party-meta">
         {settings.party_date} · Block captain: {settings.block_captain}
       </p>
+
+      <RsvpCard households={households} onSaved={upsertHousehold} />
 
       {CATEGORY_ORDER.map((category) => {
         const sectionCards = cards.filter((c) => c.category === category);
         if (sectionCards.length === 0) return null;
         const covered = sectionCards.filter(isCovered).length;
         return (
-          <section key={category}>
+          <section key={category} className={`section section--${category}`}>
             <h2>
               {SECTION_TITLES[category]}{' '}
               <small>
                 ({covered} of {sectionCards.length} covered)
               </small>
             </h2>
-            <ul>
+            <ul className="card-list">
               {sectionCards.map((card) => (
-                <li key={card.slug}>
-                  {card.emoji} {card.title}
-                  {card.claimed_by ? ` — ${card.claimed_by}` : ' — up for grabs'}
-                  {card.detail && (
-                    <>
-                      <br />
-                      <small>{card.detail}</small>
-                    </>
-                  )}
-                </li>
+                <ClaimCard
+                  key={card.slug}
+                  card={card}
+                  prefillName={prefillName}
+                  onClaimed={upsertCard}
+                  onConflict={fetchBoard}
+                />
               ))}
             </ul>
           </section>
         );
       })}
 
-      <section>
+      <section className="section">
         <h2>Schedule</h2>
-        <ul>
+        <ul className="schedule-list">
           {schedule.map((row) => (
             <li key={row.id}>
               <strong>{row.time}</strong> — {row.title}
