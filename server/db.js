@@ -13,9 +13,7 @@ db.exec(`
     name TEXT NOT NULL,
     rsvp TEXT DEFAULT 'maybe',
     adults INT DEFAULT 0,
-    kids_4_5 INT DEFAULT 0,
-    kids_8_12 INT DEFAULT 0,
-    kids_other INT DEFAULT 0,
+    kids INT DEFAULT 0,
     notified INT DEFAULT 0,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
   );
@@ -47,5 +45,19 @@ db.exec(`
     value TEXT
   );
 `);
+
+// One-shot migration for DBs created before the age-band collapse: fold the
+// three old kid columns into a single `kids` total. CREATE TABLE IF NOT EXISTS
+// won't alter an existing table, so an already-deployed volume keeps the old
+// shape and RSVP inserts (which now write `kids`) would fail without this.
+// Guarded by column presence, so it's a no-op on fresh/already-migrated DBs.
+const householdCols = db.prepare('PRAGMA table_info(households)').all().map((c) => c.name);
+if (!householdCols.includes('kids') && householdCols.includes('kids_4_5')) {
+  db.exec(`
+    ALTER TABLE households ADD COLUMN kids INT DEFAULT 0;
+    UPDATE households
+       SET kids = COALESCE(kids_4_5, 0) + COALESCE(kids_8_12, 0) + COALESCE(kids_other, 0);
+  `);
+}
 
 module.exports = { db, DB_PATH };

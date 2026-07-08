@@ -7,9 +7,7 @@ function HouseholdRow({ household, onChange }) {
     name: household.name,
     rsvp: household.rsvp,
     adults: household.adults,
-    kids_4_5: household.kids_4_5,
-    kids_8_12: household.kids_8_12,
-    kids_other: household.kids_other,
+    kids: household.kids,
     notified: Boolean(household.notified),
   });
   const [error, setError] = useState(null);
@@ -65,9 +63,7 @@ function HouseholdRow({ household, onChange }) {
           ))}
         </select>
         <input value={form.adults} type="number" min={0} max={20} onChange={set('adults')} placeholder="adults" />
-        <input value={form.kids_4_5} type="number" min={0} max={20} onChange={set('kids_4_5')} placeholder="kids 4-5" />
-        <input value={form.kids_8_12} type="number" min={0} max={20} onChange={set('kids_8_12')} placeholder="kids 8-12" />
-        <input value={form.kids_other} type="number" min={0} max={20} onChange={set('kids_other')} placeholder="other kids" />
+        <input value={form.kids} type="number" min={0} max={20} onChange={set('kids')} placeholder="kids" />
       </div>
       {error && <p className="form-error">{error}</p>}
       <div className="admin-row-actions">

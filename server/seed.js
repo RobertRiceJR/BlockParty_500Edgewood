@@ -16,26 +16,23 @@ if (existing > 0 && !reset) {
 }
 
 // { slug, title, detail, category, tier, claimed_by, emoji }
-const HOST = 'Robert';
-const ANCHOR_TBD = 'TBD — direct ask';
+// Every card ships unclaimed — no pre-owned slots. Tier is kept for
+// color/grouping only; it no longer gates claiming.
 
 const cards = [
-  // ---- HOST tier: Robert has these covered ----
-  { slug: 'grill-mains', emoji: '🔥', title: 'Grill + mains', detail: 'burgers, dogs, brats + buns & condiments', category: 'food', tier: 'host', claimed_by: HOST },
-  { slug: 'big-inflatable-slide', emoji: '🛝', title: 'Big inflatable slide (booked!)', detail: '', category: 'kids', tier: 'host', claimed_by: HOST },
-  { slug: 'water-play-zone', emoji: '💦', title: 'Water play zone', detail: 'hose + sprinklers', category: 'kids', tier: 'host', claimed_by: HOST },
-  { slug: 'ice-drink-base', emoji: '🧊', title: 'Ice + drink base', detail: 'starter coolers + first ice load', category: 'drinks', tier: 'host', claimed_by: HOST },
-  { slug: 'paper-goods', emoji: '🧻', title: 'Paper goods', detail: 'plates x2 headcount, utensils, napkins, cups + markers, spill kit', category: 'setup', tier: 'host', claimed_by: HOST },
-  { slug: 'bubbles-chalk-supply', emoji: '🫧', title: 'Bubbles + chalk supply', detail: '', category: 'kids', tier: 'host', claimed_by: HOST },
+  { slug: 'grill-mains', emoji: '🔥', title: 'Grill + mains', detail: 'burgers, dogs, brats + buns & condiments', category: 'food', tier: 'host', claimed_by: null },
+  { slug: 'big-inflatable-slide', emoji: '🛝', title: 'Big slide crew', detail: 'rental is booked — own inflate, anchor + pack-down', category: 'kids', tier: 'host', claimed_by: null },
+  { slug: 'water-play-zone', emoji: '💦', title: 'Water play zone', detail: 'hose + sprinklers', category: 'kids', tier: 'host', claimed_by: null },
+  { slug: 'ice-drink-base', emoji: '🧊', title: 'Ice + drink base', detail: 'starter coolers + first ice load', category: 'drinks', tier: 'host', claimed_by: null },
+  { slug: 'paper-goods', emoji: '🧻', title: 'Paper goods', detail: 'plates x2 headcount, utensils, napkins, cups + markers, spill kit', category: 'setup', tier: 'host', claimed_by: null },
+  { slug: 'bubbles-chalk-supply', emoji: '🫧', title: 'Bubbles + chalk supply', detail: '', category: 'kids', tier: 'host', claimed_by: null },
 
-  // ---- ANCHOR tier: direct asks, admin fills names later (5 max at 8 households) ----
-  { slug: 'famous-dish', emoji: '⭐', title: 'Famous dish', detail: 'you know who you are', category: 'food', tier: 'anchor', claimed_by: ANCHOR_TBD },
-  { slug: 'grill-master-2', emoji: '🍗', title: 'Grill master #2', detail: 'second grill: chicken / veggie', category: 'food', tier: 'anchor', claimed_by: ANCHOR_TBD },
-  { slug: 'shade-canopy', emoji: '⛺', title: 'Shade canopy', detail: "food tables first; a second canopy if you've got one", category: 'setup', tier: 'anchor', claimed_by: ANCHOR_TBD },
-  { slug: 'speaker-playlist', emoji: '🔊', title: 'Speaker + playlist', detail: 'family-friendly, takes requests', category: 'games', tier: 'anchor', claimed_by: ANCHOR_TBD },
-  { slug: 'safety-lead', emoji: '🦺', title: 'Safety lead', detail: 'first aid kit at a visible spot + lost-kid point person, announced at kickoff', category: 'safety', tier: 'anchor', claimed_by: ANCHOR_TBD },
+  { slug: 'famous-dish', emoji: '⭐', title: 'Famous dish', detail: 'got a signature crowd-pleaser? this is its moment — serves 10+', category: 'food', tier: 'anchor', claimed_by: null },
+  { slug: 'grill-master-2', emoji: '🍗', title: 'Grill master — second grill', detail: 'bring + run a second grill: chicken / veggie', category: 'food', tier: 'anchor', claimed_by: null },
+  { slug: 'shade-canopy', emoji: '⛺', title: 'Shade canopy', detail: "food tables first; a second canopy if you've got one", category: 'setup', tier: 'anchor', claimed_by: null },
+  { slug: 'speaker-playlist', emoji: '🔊', title: 'Speaker + playlist', detail: 'family-friendly, takes requests', category: 'games', tier: 'anchor', claimed_by: null },
+  { slug: 'safety-lead', emoji: '🦺', title: 'Safety lead', detail: 'first aid kit at a visible spot + lost-kid point person, announced at kickoff', category: 'safety', tier: 'anchor', claimed_by: null },
 
-  // ---- OPEN tier: 22 claimable cards ≈ 8 households x 2.5 + slack ----
   // food
   { slug: 'cold-side-1', emoji: '🥗', title: 'Cold side dish', detail: 'potato/pasta salad, slaw — serves 10+', category: 'food', tier: 'open', claimed_by: null },
   { slug: 'cold-side-2', emoji: '🥗', title: 'Cold side dish', detail: 'potato/pasta salad, slaw — serves 10+', category: 'food', tier: 'open', claimed_by: null },
@@ -109,13 +106,13 @@ runSeed();
 
 const counts = {
   cards: db.prepare('SELECT COUNT(*) AS c FROM cards').get().c,
-  open: db.prepare("SELECT COUNT(*) AS c FROM cards WHERE tier = 'open'").get().c,
+  claimed: db.prepare('SELECT COUNT(*) AS c FROM cards WHERE claimed_by IS NOT NULL').get().c,
   schedule: db.prepare('SELECT COUNT(*) AS c FROM schedule').get().c,
   settings: db.prepare('SELECT COUNT(*) AS c FROM settings').get().c,
   households: db.prepare('SELECT COUNT(*) AS c FROM households').get().c,
 };
 console.log(
-  `Seeded ${counts.cards} cards (${counts.open} open), ` +
+  `Seeded ${counts.cards} cards (all claimable, ${counts.claimed} pre-claimed), ` +
   `${counts.schedule} schedule rows, ${counts.settings} settings ` +
   `(households untouched: ${counts.households}) — DB: ${DB_PATH}`
 );

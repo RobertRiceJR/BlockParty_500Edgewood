@@ -246,18 +246,6 @@
   letter-spacing: 0.02em;
 }
 
-.slide-banner-count {
-  display: inline-block;
-  margin: 10px 0 0;
-  background: #fff;
-  color: var(--ink);
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  padding: 4px 12px;
-  font-weight: 800;
-  font-size: 0.85rem;
-}
-
 .slide-banner-chips {
   display: flex;
   flex-wrap: wrap;
@@ -522,14 +510,6 @@
   font-weight: 800;
   font-size: 0.85rem;
   overflow-wrap: anywhere;
-}
-
-.card-claimed-tbd {
-  margin: 8px 0 0;
-  font-weight: 800;
-  font-size: 0.85rem;
-  font-style: italic;
-  opacity: 0.7;
 }
 
 .card-invite {

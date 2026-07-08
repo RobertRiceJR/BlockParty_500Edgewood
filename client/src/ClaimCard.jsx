@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { postJson } from './api';
 import { celebrate } from './celebrate';
-import { isCovered } from './readiness';
 
 function claimText(card) {
   if (!card.claimed_by) return null;
@@ -17,7 +16,6 @@ export default function ClaimCard({ card, prefillName, dayZero, onClaimed, onCon
   const [conflict, setConflict] = useState(false);
   const [justClaimed, setJustClaimed] = useState(false);
 
-  const isOpenTier = card.tier === 'open';
   const claimed = Boolean(card.claimed_by);
   const noteField =
     card.category === 'wildcard' ? 'required' : card.category === 'food' ? 'optional' : 'none';
@@ -80,7 +78,6 @@ export default function ClaimCard({ card, prefillName, dayZero, onClaimed, onCon
   }
 
   const text = claimText(card);
-  const covered = isCovered(card);
 
   return (
     <li className={`card card--${card.category}${claimed ? ' card--claimed' : ''}${justClaimed ? ' card--pop' : ''}`}>
@@ -89,12 +86,11 @@ export default function ClaimCard({ card, prefillName, dayZero, onClaimed, onCon
         <div className="card-body">
           <p className="card-title">{card.title}</p>
           {card.detail && <p className="card-detail">{card.detail}</p>}
-          {claimed && covered && <p className="card-claimed-by">✓ {text}</p>}
-          {claimed && !covered && <p className="card-claimed-tbd">🤝 spoken for — name coming</p>}
+          {claimed && <p className="card-claimed-by">✓ {text}</p>}
         </div>
       </div>
 
-      {isOpenTier && !claimed && !open && (
+      {!claimed && !open && (
         <>
           {dayZero && <p className="card-invite">Be the first to claim this!</p>}
           <button type="button" className="btn btn-claim" onClick={openForm}>
@@ -103,7 +99,7 @@ export default function ClaimCard({ card, prefillName, dayZero, onClaimed, onCon
         </>
       )}
 
-      {isOpenTier && !claimed && open && (
+      {!claimed && open && (
         <form className="claim-form" onSubmit={submit}>
           <input
             type="text"
