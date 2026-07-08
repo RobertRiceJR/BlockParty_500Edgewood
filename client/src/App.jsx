@@ -73,8 +73,8 @@ export default function App() {
 
   const { cards, schedule, settings, households } = board;
   const prefillName = localStorage.getItem(STORAGE_KEY) || '';
-  // Day zero: nobody has claimed anything yet — every open card invites.
-  const dayZero = !cards.some((c) => c.tier === 'open' && isCovered(c));
+  // Day zero: nobody has claimed anything yet — every card invites.
+  const dayZero = !cards.some(isCovered);
 
   return (
     <>
@@ -92,7 +92,7 @@ export default function App() {
         </header>
 
         <ReadinessMeter cards={cards} households={households} />
-        <SlideBanner households={households} cards={cards} />
+        <SlideBanner cards={cards} />
         <RsvpCard households={households} onSaved={upsertHousehold} />
 
         {CATEGORY_ORDER.map((category) => {

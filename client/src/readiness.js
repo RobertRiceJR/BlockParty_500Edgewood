@@ -1,15 +1,14 @@
-// A card is covered when someone real has it — the anchor "TBD" placeholder
-// doesn't count until the admin fills in a name.
+// Every card is claimable now — covered simply means someone's name is on it.
 export function isCovered(card) {
-  return Boolean(card.claimed_by) && !card.claimed_by.startsWith('TBD');
+  return Boolean(card.claimed_by);
 }
 
 // Constitution formula: claims fill 60 points, yes-RSVPs fill 40.
+// All cards count toward the claim part (no tiers gate claiming anymore).
 // RSVP denominator never drops below 8 households (the block on paper).
 export function computeReadiness(cards, households) {
-  const open = cards.filter((c) => c.tier === 'open');
-  const claimed = open.filter(isCovered).length;
-  const claimPart = open.length === 0 ? 0 : (claimed / open.length) * 60;
+  const claimed = cards.filter(isCovered).length;
+  const claimPart = cards.length === 0 ? 0 : (claimed / cards.length) * 60;
   const yes = households.filter((h) => h.rsvp === 'yes').length;
   const rsvpPart = (yes / Math.max(households.length, 8)) * 40;
   return Math.min(100, Math.round(claimPart + rsvpPart));

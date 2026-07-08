@@ -14,9 +14,7 @@ const EMPTY_FORM = {
   name: '',
   rsvp: 'yes',
   adults: 1,
-  kids_4_5: 0,
-  kids_8_12: 0,
-  kids_other: 0,
+  kids: 0,
 };
 
 function clampCount(n) {
@@ -68,9 +66,7 @@ export default function RsvpCard({ households, onSaved }) {
         name: household.name,
         rsvp: household.rsvp,
         adults: household.adults,
-        kids_4_5: household.kids_4_5,
-        kids_8_12: household.kids_8_12,
-        kids_other: household.kids_other,
+        kids: household.kids,
       });
     }
   }, [household, editing]);
@@ -108,9 +104,7 @@ export default function RsvpCard({ households, onSaved }) {
         </p>
         <p className="rsvp-counts">
           {household.adults} adult{household.adults === 1 ? '' : 's'}
-          {household.kids_4_5 ? `, ${household.kids_4_5} kid(s) 4-5` : ''}
-          {household.kids_8_12 ? `, ${household.kids_8_12} kid(s) 8-12` : ''}
-          {household.kids_other ? `, ${household.kids_other} other kid(s)` : ''}
+          {household.kids ? `, ${household.kids} kid${household.kids === 1 ? '' : 's'}` : ''}
         </p>
         <button type="button" className="btn btn-edit" onClick={() => setEditing(true)}>
           Edit RSVP
@@ -150,21 +144,7 @@ export default function RsvpCard({ households, onSaved }) {
         </div>
 
         <Stepper label="Adults" value={form.adults} onChange={(v) => setForm((f) => ({ ...f, adults: v }))} />
-        <Stepper
-          label="Kids 4-5"
-          value={form.kids_4_5}
-          onChange={(v) => setForm((f) => ({ ...f, kids_4_5: v }))}
-        />
-        <Stepper
-          label="Kids 8-12"
-          value={form.kids_8_12}
-          onChange={(v) => setForm((f) => ({ ...f, kids_8_12: v }))}
-        />
-        <Stepper
-          label="Other kids"
-          value={form.kids_other}
-          onChange={(v) => setForm((f) => ({ ...f, kids_other: v }))}
-        />
+        <Stepper label="Kids" value={form.kids} onChange={(v) => setForm((f) => ({ ...f, kids: v }))} />
 
         {error && <p className="form-error">{error}</p>}
 

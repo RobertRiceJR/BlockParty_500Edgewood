@@ -52,10 +52,10 @@ function ReviewRow({ card, onChange }) {
 }
 
 export default function ReviewPanel({ cards, onChange }) {
-  const unclaimed = cards.filter((c) => c.tier === 'open' && !c.claimed_by);
+  const unclaimed = cards.filter((c) => !c.claimed_by);
 
   if (unclaimed.length === 0) {
-    return <p>Every open card is covered. Nothing left to review 🎉</p>;
+    return <p>Every card is covered. Nothing left to review 🎉</p>;
   }
 
   return (

@@ -1,4 +1,7 @@
 const express = require('express');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 const { db } = require('./db');
 const {
   normalizeName,
@@ -154,19 +157,17 @@ router.put('/households/:id', (req, res) => {
   if (!rsvp) return res.status(400).json({ error: 'RSVP must be yes, no, or maybe.' });
 
   const adults = normalizeCount(body.adults);
-  const kids_4_5 = normalizeCount(body.kids_4_5);
-  const kids_8_12 = normalizeCount(body.kids_8_12);
-  const kids_other = normalizeCount(body.kids_other);
-  if ([adults, kids_4_5, kids_8_12, kids_other].some((n) => n === null)) {
+  const kids = normalizeCount(body.kids);
+  if ([adults, kids].some((n) => n === null)) {
     return res.status(400).json({ error: 'Headcounts must be whole numbers from 0 to 20.' });
   }
 
   const notified = body.notified ? 1 : 0;
 
   db.prepare(
-    `UPDATE households SET name=?, rsvp=?, adults=?, kids_4_5=?, kids_8_12=?, kids_other=?, notified=?
+    `UPDATE households SET name=?, rsvp=?, adults=?, kids=?, notified=?
      WHERE id = ?`
-  ).run(name, rsvp, adults, kids_4_5, kids_8_12, kids_other, notified, id);
+  ).run(name, rsvp, adults, kids, notified, id);
 
   const updated = db.prepare('SELECT * FROM households WHERE id = ?').get(id);
   res.json({ household: updated });
@@ -271,8 +272,8 @@ router.get('/export.csv', (req, res) => {
 
   let csv = 'HOUSEHOLDS\r\n';
   csv += csvTable(
-    ['id', 'name', 'rsvp', 'adults', 'kids_4_5', 'kids_8_12', 'kids_other', 'notified', 'created_at'],
-    households
+    ['household', 'rsvp', 'adults', 'kids', 'notified', 'created_at'],
+    households.map((h) => ({ ...h, household: h.name }))
   );
   csv += '\r\nCARDS\r\n';
   csv += csvTable(
@@ -283,6 +284,39 @@ router.get('/export.csv', (req, res) => {
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', 'attachment; filename="export.csv"');
   res.send(csv);
+});
+
+// ---- backup ----
+
+// Full SQLite snapshot the host can download and keep. Unlike the CSV, this is
+// a restorable copy (drop it in as party.db). better-sqlite3's .backup() runs
+// the online-backup API, so it's consistent even with WAL writes in flight —
+// we snapshot to a temp file, stream it, then clean up.
+router.get('/backup', async (req, res) => {
+  const stamp = new Date().toISOString().slice(0, 10);
+  const tmpPath = path.join(
+    os.tmpdir(),
+    `party-backup-${stamp}-${process.pid}-${Date.now()}.db`
+  );
+  try {
+    await db.backup(tmpPath);
+  } catch (err) {
+    console.error('backup failed:', err);
+    return res.status(500).json({ error: 'Could not create backup.' });
+  }
+
+  res.setHeader('Content-Type', 'application/octet-stream');
+  res.setHeader('Content-Disposition', `attachment; filename="party-backup-${stamp}.db"`);
+
+  const cleanup = () => fs.unlink(tmpPath, () => {});
+  const stream = fs.createReadStream(tmpPath);
+  stream.on('error', () => {
+    cleanup();
+    if (!res.headersSent) res.status(500).json({ error: 'Could not read backup.' });
+    else res.destroy();
+  });
+  res.on('close', cleanup);
+  stream.pipe(res);
 });
 
 module.exports = router;

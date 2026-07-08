@@ -10,7 +10,8 @@
     "dev": "concurrently -n api,web -c blue,magenta \"nodemon server/index.js\" \"npm --prefix client run dev\"",
     "build": "npm --prefix client install --no-audit --no-fund && npm --prefix client run build",
     "start": "node server/index.js",
-    "seed": "node server/seed.js"
+    "seed": "node server/seed.js",
+    "smoke": "node scripts/smoke.js"
   },
   "dependencies": {
     "better-sqlite3": "^12.2.0",

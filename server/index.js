@@ -45,10 +45,8 @@ app.post('/api/rsvp', (req, res) => {
   }
 
   const adults = normalizeCount(body.adults);
-  const kids_4_5 = normalizeCount(body.kids_4_5);
-  const kids_8_12 = normalizeCount(body.kids_8_12);
-  const kids_other = normalizeCount(body.kids_other);
-  if ([adults, kids_4_5, kids_8_12, kids_other].some((n) => n === null)) {
+  const kids = normalizeCount(body.kids);
+  if ([adults, kids].some((n) => n === null)) {
     return res.status(400).json({ error: 'Headcounts must be whole numbers from 0 to 20.' });
   }
 
@@ -60,17 +58,17 @@ app.post('/api/rsvp', (req, res) => {
   if (existing) {
     db.prepare(
       `UPDATE households
-       SET name = ?, rsvp = ?, adults = ?, kids_4_5 = ?, kids_8_12 = ?, kids_other = ?
+       SET name = ?, rsvp = ?, adults = ?, kids = ?
        WHERE id = ?`
-    ).run(name, rsvp, adults, kids_4_5, kids_8_12, kids_other, existing.id);
+    ).run(name, rsvp, adults, kids, existing.id);
     householdId = existing.id;
   } else {
     const result = db
       .prepare(
-        `INSERT INTO households (name, rsvp, adults, kids_4_5, kids_8_12, kids_other)
-         VALUES (?, ?, ?, ?, ?, ?)`
+        `INSERT INTO households (name, rsvp, adults, kids)
+         VALUES (?, ?, ?, ?)`
       )
-      .run(name, rsvp, adults, kids_4_5, kids_8_12, kids_other);
+      .run(name, rsvp, adults, kids);
     householdId = result.lastInsertRowid;
   }
 
@@ -90,9 +88,6 @@ app.post('/api/cards/:id/claim', (req, res) => {
   const card = db.prepare('SELECT * FROM cards WHERE id = ?').get(id);
   if (!card) {
     return res.status(404).json({ error: 'Card not found.' });
-  }
-  if (card.tier !== 'open') {
-    return res.status(400).json({ error: 'This card is not open for claiming.' });
   }
 
   const body = req.body || {};

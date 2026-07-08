@@ -139,6 +139,9 @@ export default function AdminApp() {
         <a className="btn btn-edit" href="/api/admin/export.csv" onClick={(e) => exportCsv(e)}>
           Export CSV
         </a>
+        <a className="btn btn-edit" href="/api/admin/backup" onClick={(e) => downloadBackup(e)}>
+          Download backup
+        </a>
       </div>
 
       {tab === 'review' && <ReviewPanel cards={board.cards} onChange={fetchBoard} />}
@@ -163,10 +166,29 @@ async function exportCsv(e) {
     return;
   }
   const blob = await res.blob();
+  triggerDownload(blob, 'export.csv');
+}
+
+// Same header-fetch dance for the full SQLite snapshot (a restorable .db file).
+async function downloadBackup(e) {
+  e.preventDefault();
+  const res = await fetch('/api/admin/backup', {
+    headers: { 'x-admin-pass': getAdminPass() },
+  });
+  if (!res.ok) {
+    window.alert('Backup failed — try re-entering the passcode.');
+    return;
+  }
+  const stamp = new Date().toISOString().slice(0, 10);
+  const blob = await res.blob();
+  triggerDownload(blob, `party-backup-${stamp}.db`);
+}
+
+function triggerDownload(blob, filename) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'export.csv';
+  a.download = filename;
   document.body.appendChild(a);
   a.click();
   a.remove();
